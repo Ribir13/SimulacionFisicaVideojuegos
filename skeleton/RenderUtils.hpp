@@ -55,7 +55,7 @@ public:
 	const physx::PxTransform* transform;
 	const physx::PxRigidActor* actor;
 	Vector4 color;
-	float scale;
+	float scale = 1.0f;
 
 	unsigned references;
 };

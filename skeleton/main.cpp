@@ -28,6 +28,9 @@
 #include "Scene3.h"
 #include "Scene4.h"
 
+#include "Practica5/EscenaSolidosRigidos.h"
+#include "Practica5/EjerciciosCuaterniones.h"
+
 #include <foundation/PxSimpleTypes.h>
 #include <PxPhysicsVersion.h> // <- Macros for PhysX version checking
 
@@ -57,6 +60,9 @@ ContactReportCallback gContactReportCallback;
 // Global variables for physics timing. We use a fixed timestep for physics simulation, and accumulate time to determine when to step the physics simulation.
 double gPhysicsTimeAccumulator = 0.0;
 const double gFixedTimestep = 1.0 / 60.0;
+
+EscenaSolidosRigidos gEscenaP5;
+EjerciciosCuaterniones gEjerciciosP5;
 
 void initPhysics(bool interactive)
 {
@@ -100,6 +106,11 @@ void initPhysics(bool interactive)
 	sceneDesc.filterShader = contactReportFilterShader;
 	sceneDesc.simulationEventCallback = &gContactReportCallback;
 	gScene = gPhysics->createScene(sceneDesc);
+
+	//PRACTICA 5	
+	gEscenaP5.init(gPhysics, gScene);
+	gEjerciciosP5.init(gPhysics, gScene);
+
 	// Registrar las prácticas/escenas del curso
 	SceneManager::instance().registerScene<EmptyScene>("EscenaVacia");
 	SceneManager::instance().registerScene<Scene0>("Scene0");
@@ -109,7 +120,8 @@ void initPhysics(bool interactive)
 	SceneManager::instance().registerScene<Scene4>("Scene4");
 
 	// Cargar la escena inicial
-	SceneManager::instance().changeScene("EscenaVacia");
+	//SceneManager::instance().changeScene("EscenaVacia");
+
 }
 
 
@@ -128,6 +140,9 @@ void stepPhysics(bool interactive, double t)
 	// This loop allows for multiple physics steps if the accumulated time exceeds the fixed timestep
 	while (gPhysicsTimeAccumulator >= gFixedTimestep)
 	{
+		//PRACTICA 5
+		gEscenaP5.update(static_cast<float>(gFixedTimestep));
+
 		// simulate() arranca la simulación de forma asíncrona en el hilo de físicas
 		gScene->simulate(static_cast<PxReal>(gFixedTimestep));
 
@@ -138,7 +153,7 @@ void stepPhysics(bool interactive, double t)
 		gPhysicsTimeAccumulator -= gFixedTimestep;
 	}
 
-	SceneManager::instance().update(t);
+	//SceneManager::instance().update(t);
 }
 
 
@@ -146,6 +161,9 @@ void stepPhysics(bool interactive, double t)
 void cleanupPhysics(bool interactive)
 {
 	PX_UNUSED(interactive);
+	//Practica 5
+	gEscenaP5.cleanup();
+	gEjerciciosP5.cleanup();
 
 	// Clean scene and dispatcher first to avoid memory leaks
 	if (gScene) {
@@ -190,6 +208,10 @@ void cleanupPhysics(bool interactive)
 // Function called when a key is pressed
 void keyPress(unsigned char key, const PxTransform& camera)
 {
+	//PRACTICA 5
+	gEscenaP5.keyPress(key);
+	gEjerciciosP5.keyPress(key);
+
 	PX_UNUSED(camera);
 	if (key == '0') {
 		SceneManager::instance().changeScene("Scene0");
