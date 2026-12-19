@@ -35,7 +35,7 @@ void ParticleGenerator::update(double dt) {
         for (auto* fg : forceGens) {
             fg->updateForce(p, dt);
         }
-        p->integrateSemi(dt);
+        p->integrateVerlet(dt);
         p->updateLife(dt);
 
         if (p->isDead()) {

@@ -41,7 +41,6 @@ void EscenaSolidosRigidos::cleanup()
 
 void EscenaSolidosRigidos::keyPress(unsigned char key)
 {
-	std::cout << "Key: " << key << std::endl;
 	switch (toupper(key)) {
 	case 'Y':
 		_activa = !_activa;

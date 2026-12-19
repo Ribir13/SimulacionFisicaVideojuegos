@@ -32,7 +32,8 @@ Particle::~Particle() {
     }
 }
 
-void Particle::integrateSemi(double t)
+void Particle::integrateSemiEuler
+(double t)
 {
     Vector3D p = pose.p;
     prevPos = p;
@@ -44,9 +45,9 @@ void Particle::integrateSemi(double t)
     pp = true;
 }
 
-void Particle::integrate(double t) {
+void Particle::integrateVerlet(double t) {
     if (!pp) {
-        integrateSemi(t);
+        integrateSemiEuler(t);
     }
     else {
         Vector3D currPos = pose.p;

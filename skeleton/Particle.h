@@ -14,8 +14,8 @@ public:
 		ParticleShape ps = ParticleShape::Sphere, Vector4 Color = Vector4(1.0f, 1.0f, 1.0f, 1.0f), float Scale = 2.0f);
 	~Particle();
 
-	void integrate(double t);
-	void integrateSemi(double t);
+	void integrateSemiEuler(double t);
+	void integrateVerlet(double t);
 
 	bool isDead();
 	void updateLife(double dt);

@@ -22,7 +22,7 @@ void Scene1::update(double dt)
             {
                 proj->resetForce();
                 grav->updateForce(proj, gFixedTimestep);
-                proj->integrate(gFixedTimestep);
+                proj->integrateSemiEuler(gFixedTimestep);
             }
         }
         for (auto* proj : m_projectiles2)
@@ -32,7 +32,7 @@ void Scene1::update(double dt)
                 proj->resetForce();
                 grav->updateForce(proj, gFixedTimestep);
                 gravUp->updateForce(proj, gFixedTimestep);
-                proj->integrate(gFixedTimestep);
+                proj->integrateSemiEuler(gFixedTimestep);
             }
         }
         gPhysicsTimeAccumulator -= gFixedTimestep;
