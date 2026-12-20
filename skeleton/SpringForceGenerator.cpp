@@ -6,7 +6,9 @@ SpringForceGenerator::SpringForceGenerator(double k, double resting_length, Part
 	_other = other;
 }
 
-void SpringForceGenerator::updateForce(Particle* particle) {
+void SpringForceGenerator::updateForce(Particle* particle, double dt) {
+	if (!active) return;
+
 	// Particle is the particle to apply the force
 	Vector3 relative_pos_vector = _other->getPosition() - particle->getPosition();
 	Vector3 force;
@@ -19,3 +21,4 @@ void SpringForceGenerator::updateForce(Particle* particle) {
 
 	particle->addForce(force);
 }
+

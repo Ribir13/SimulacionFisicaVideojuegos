@@ -25,7 +25,7 @@ public:
 	void addWindGenToAll(Vector3D Center, float Anc, float Alt, Vector3D V, float K1);
 	void addTornadoGenToAll(float K, Vector3D Center, float Anc, float Alt, float K1);
 	void addExplGenToAll(Vector3D Center, float R, float K, float Dur);
-	void addSpringGenBetweenTwo(double k, double resting_length, Particle* first, Particle* second);
+	void addSpringGen(float K, float RestingLength, Particle* other);
 
 	void toogleForces();
 private:

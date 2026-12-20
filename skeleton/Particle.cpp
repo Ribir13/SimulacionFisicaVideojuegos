@@ -51,7 +51,8 @@ void Particle::integrateVerlet(double t) {
     }
     else {
         Vector3D currPos = pose.p;
-        pose.p = pose.p * 2.0 - prevPos + acc * pow(t, 2);
+        pose.p = pose.p + (pose.p - prevPos)  * pow(damp, t) + acc * pow(t, 2);
+        vel = (Vector3D(pose.p) - currPos) / t;
         prevPos = currPos;
     }
 }
@@ -68,7 +69,9 @@ void Particle::updateLife(double dt) {
 }
 
 void Particle::addForce(Vector3D force) {
-    acc += force / mass;
+    if (mass > 0.0f && !std::isinf(mass)) {
+        acc += force / mass;
+    }
 }
 
 void Particle::resetForce() {

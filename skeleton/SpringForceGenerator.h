@@ -8,13 +8,13 @@ class SpringForceGenerator :
 public:
     SpringForceGenerator(double k, double resting_length, Particle* other);
 
-    virtual void updateForce(Particle* particleD);
+    virtual void updateForce(Particle* particle, double dt) override;
     inline void setK(double k) { _k = k; }
     virtual ~SpringForceGenerator() {}
+
 
 protected:
     double _k; // Elastic Coeff.
     double _resting_length;
     Particle* _other;
 };
-

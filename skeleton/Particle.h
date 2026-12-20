@@ -27,6 +27,7 @@ public:
 
 	Vector3D getPosition() { return Vector3D(pose.p); }
 	Vector3D getVelocity() { return vel; }
+	float getMass() { return mass; }
 
 	void updateScale();
 
