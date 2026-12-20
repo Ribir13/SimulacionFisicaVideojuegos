@@ -32,6 +32,18 @@ Particle::~Particle() {
     }
 }
 
+void Particle::integrateEuler(double t)
+{
+    Vector3D p = pose.p;
+    prevPos = p;
+
+    pose.p = pose.p + vel.operator physx::PxVec3() * t;
+
+    vel = (vel + acc * t) * pow(damp, t);
+
+    pp = true;
+
+}
 void Particle::integrateSemiEuler
 (double t)
 {

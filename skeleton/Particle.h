@@ -14,6 +14,7 @@ public:
 		ParticleShape ps = ParticleShape::Sphere, Vector4 Color = Vector4(1.0f, 1.0f, 1.0f, 1.0f), float Scale = 2.0f);
 	~Particle();
 
+	void integrateEuler(double t);
 	void integrateSemiEuler(double t);
 	void integrateVerlet(double t);
 

@@ -2,24 +2,21 @@
 #include "Vector3D.h"
 #include <vector>
 #include <iostream>
+#include <algorithm>
 
 void Scene5::init() {
     gPhysicsTimeAccumulator = 0.0;
-
     m_ps = new ParticleSystem();
 
-    ParticleGenerator* ps = m_ps->addGen(0.01f, Vector3D(10.0f, 60.0f, 10.0f), Vector3D(-90.0f, -20.0f, -90.0f), 3.0f);
-    ps->setScaling(true);
-    ParticleGenerator* ps2 = m_ps->addGen(0.01f, Vector3D(6.0f, 60.0f, 6.0f), Vector3D(-90.0f, -20.0f, -140.0f), 15.0f, ParticleGenerator::POINT, 2.0f);
-    ps2->custom(Particle::ParticleShape::Square, Vector4(2.0f, 0.0f, 0.0f, 1.0f));
-    ParticleGenerator* ps3 = m_ps->addGen(0.04f, Vector3D(20.0f, 20.0f, 20.0f), Vector3D(-90.0f, -20.0f, -40.0f), 0.3f, ParticleGenerator::POINT, 200.0f);
-    ps3->custom(Particle::ParticleShape::Sphere, Vector4(2.0f, 0.0f, 0.0f, 15.0f));
-    ps3->setRandColor(true);
-    ps3->setScaling(true);
-    //m_ps->addGravGenToAll(-20.0f);
-    //m_ps->addGravGen(40.0f, ps);
-    //m_ps->addWindGenToAll(Vector3D(-90.0f, -20.0f, -90.0f), 100.0f, 90.0f, Vector3D(20, 0, 0), 0.5f);
-    m_ps->addTornadoGenToAll(9.0f, Vector3D(-90, 0, -90), 200.0f, 40000.0f, 1.0f);
+    k = 50.0;
+    forceTime = 0.0;
+    useEuler = true;
+    anchor = new Particle(1.0f, Vector3D(-90.0f, 40.0f, -90.0f), Vector3D(0.0f, 0.0f, 0.0f), Vector3D(0.0f, 0.0f, 0.0f), 1.0f, 100000.0f,
+        Particle::ParticleShape::Square, Vector4(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
+    p = new Particle(1.0f, Vector3D(-90.0f, 20.0f, -90.0f), Vector3D(0.0f, 0.0f, 0.0f), 
+        Vector3D(0.0f, 0.0f, 0.0f), 0.8f, 1000000.0f,Particle::ParticleShape::Sphere, Vector4(1.0f, 0.0f, 0.0f, 1.0f));
+
+    spring = new SpringForceGenerator(k, 20.0, anchor);
 }
 
 void Scene5::update(double dt)
@@ -32,6 +29,21 @@ void Scene5::update(double dt)
     {
         if (m_ps != nullptr) {
             m_ps->update(gFixedTimestep);
+        }
+        p->resetForce();
+        if (active) {
+            spring->updateForce(p, gFixedTimestep);
+            p->addForce(Vector3D(0.0f, -9.8f * p->getMass(), 0.0f));
+            if (forceTime > 0.0) {
+                p->addForce(Vector3D(300.0f, 0.0f, 0.0f));
+                forceTime -= gFixedTimestep;
+            }
+        }
+        if (useEuler) {
+            p->integrateEuler(gFixedTimestep);
+        }
+        else {
+            p->integrateSemiEuler(gFixedTimestep);
         }
         gPhysicsTimeAccumulator -= gFixedTimestep;
     }
@@ -47,10 +59,32 @@ void Scene5::keyPress(unsigned char key, const physx::PxTransform& camera) {
         m_ps->toogleForces();
         active = !active;
         break;
+    case('f'): //empujon
+        forceTime = 0.3;
+        break;
+        //AUMETNAR Y DISMINUIR K
+    case('+'):
+        k += 50.0;
+        spring->setK(k);
+        break;
+    case('-'):
+        k = (std::max)(1.0, k - 50.0);
+        spring->setK(k);
+        break;
+    case('i'):
+        useEuler = !useEuler;
+        break;
     }
 }
+
 
 void Scene5::cleanup() {
     delete m_ps;
     m_ps = nullptr;
+    delete spring; 
+    spring = nullptr;
+    delete p;      
+    p = nullptr;
+    delete anchor; 
+    anchor = nullptr;
 }

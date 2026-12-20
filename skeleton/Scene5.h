@@ -20,5 +20,13 @@ private:
 	const double gFixedTimestep = 1.0 / 60.0;
 
 	bool active = true;
+
+	Particle* anchor = nullptr;
+	Particle* p = nullptr;
+	SpringForceGenerator* spring = nullptr;
+
+	double k = 50.0;
+	double forceTime = 0.0;
+	bool useEuler = true;
 };
 
