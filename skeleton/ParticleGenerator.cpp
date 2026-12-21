@@ -23,9 +23,10 @@ ParticleGenerator::~ParticleGenerator() {
 void ParticleGenerator::update(double dt) {
     timer += static_cast<float>(dt);
 
-    if (timer >= spawnTime) {
+    if (timer >= spawnTime && (maxParticles < 0 || spawned < maxParticles)) {
         timer = 0.0f;
         newParticle();
+        ++spawned;
     }
 
     for (auto it = particles.begin(); it != particles.end(); ) {
@@ -35,7 +36,18 @@ void ParticleGenerator::update(double dt) {
         for (auto* fg : forceGens) {
             fg->updateForce(p, dt);
         }
-        p->integrateVerlet(dt);
+        switch (integrator) {
+            case EULER:      
+                p->integrateEuler(dt);     
+                break;
+            case SEMI_EULER:
+                p->integrateSemiEuler(dt); 
+                break;
+            case VERLET:     
+                p->integrateVerlet(dt);    
+                break;
+        }
+
         p->updateLife(dt);
 
         if (p->isDead()) {
@@ -102,5 +114,11 @@ void ParticleGenerator::removeFG(ForceGenerator* fg) {
     auto it = std::find(forceGens.begin(), forceGens.end(), fg);
     if (it != forceGens.end()) {
         forceGens.erase(it);
+    }
+}
+
+void ParticleGenerator::addForceToParticles(Vector3D force) {
+    for (auto* p : particles) {
+        p->addForce(force);
     }
 }

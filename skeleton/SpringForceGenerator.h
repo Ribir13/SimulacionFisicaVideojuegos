@@ -12,6 +12,8 @@ public:
     inline void setK(double k) { _k = k; }
     virtual ~SpringForceGenerator() {}
 
+    void increaseK(float a);
+    void decreaseK(float a);
 
 protected:
     double _k; // Elastic Coeff.

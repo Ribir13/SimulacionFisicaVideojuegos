@@ -38,6 +38,8 @@
     <ClCompile Include="Practica5\TorbellinoSR.cpp" />
     <ClCompile Include="Practica5\VientoSR.cpp" />
     <ClCompile Include="Scene6.cpp" />
+    <ClCompile Include="AnchoredSpringFG.cpp" />
+    <ClCompile Include="PushForce.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -80,6 +82,8 @@
     <ClInclude Include="Practica5\TorbellinoSR.h" />
     <ClInclude Include="Practica5\VientoSR.h" />
     <ClInclude Include="Scene6.h" />
+    <ClInclude Include="AnchoredSpringFG.h" />
+    <ClInclude Include="PushForce.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">

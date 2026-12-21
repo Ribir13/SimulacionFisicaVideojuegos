@@ -46,6 +46,14 @@ ParticleGenerator* ParticleSystem::addGen(float SpawnTime, Vector3D Vel, Vector3
     return pg;
 }
 
+void ParticleSystem::addPushForceToAll(Vector3D Direction, float K, float Dur) {
+    PushForce* pf = new PushForce(Direction, K, Dur);
+    forceGens.push_back(pf);
+    for (auto it = partGens.begin(); it != partGens.end(); it++) {
+        (*it)->addForceGenerator(pf);
+    }
+}
+
 void ParticleSystem::addGravGen(float GR, ParticleGenerator* pg) {
     ForceGravity* fg = new ForceGravity(GR);
     forceGens.push_back(fg);
@@ -93,6 +101,16 @@ void ParticleSystem::addSpringGen(float K, float RestingLength, Particle* other)
     for (auto it = partGens.begin(); it != partGens.end(); it++) {
         (*it)->addForceGenerator(fs);
     }
+}
+
+AnchoredSpringFG* ParticleSystem::addAnchoredSpringGen(double K, double RestingLength, Vector3D AnchorPos) {
+    AnchoredSpringFG* fs = new AnchoredSpringFG(K, RestingLength, AnchorPos);
+    forceGens.push_back(fs);
+    for (auto it = partGens.begin(); it != partGens.end(); it++) {
+        (*it)->addForceGenerator(fs);
+    }
+
+    return fs;
 }
 
 void ParticleSystem::toogleForces() {

@@ -8,7 +8,6 @@ SpringForceGenerator::SpringForceGenerator(double k, double resting_length, Part
 
 void SpringForceGenerator::updateForce(Particle* particle, double dt) {
 	if (!active) return;
-
 	// Particle is the particle to apply the force
 	Vector3 relative_pos_vector = _other->getPosition() - particle->getPosition();
 	Vector3 force;
@@ -22,3 +21,10 @@ void SpringForceGenerator::updateForce(Particle* particle, double dt) {
 	particle->addForce(force);
 }
 
+void SpringForceGenerator::increaseK(float a) {
+	_k += a;
+}
+
+void SpringForceGenerator::decreaseK(float a) {
+	_k = (std::max)(1.0, _k - a);
+}

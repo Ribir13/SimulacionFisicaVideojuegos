@@ -8,7 +8,7 @@ ForceExplosion::ForceExplosion(Vector3D Center, float R, float K, float Tau)
 void ForceExplosion::update(double dt) {
     t += dt;
 }
-
+ 
 void ForceExplosion::updateForce(Particle* p, double dt) {
     if (active) {
         Vector3D pos = p->getPosition();

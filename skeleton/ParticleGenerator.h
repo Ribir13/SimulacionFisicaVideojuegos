@@ -18,6 +18,12 @@ public:
         GAUSS
     };
 
+    enum INTEGRATOR {
+        EULER,
+        SEMI_EULER,
+        VERLET
+    };
+
     ParticleGenerator(float SpawnTime, Vector3D Vel, Vector3D Pos, float LifeTime,
         TYPE type = POINT, float Spread = 5.3f, float Radius = 1.0f, float Mass = 1.0f); //variables opcionales .
     ~ParticleGenerator();
@@ -33,6 +39,12 @@ public:
     void setRandColor(bool s) { randColor = s; }
 
     void removeFG(ForceGenerator* fg);
+
+    void setIntegrator(INTEGRATOR i) { integrator = i; }
+    void setMaxParticles(int m) { maxParticles = m; }
+
+    void addForceToParticles(Vector3D force);
+
 private:
     std::vector<Particle*> particles;
 
@@ -63,4 +75,8 @@ private:
     Particle::ParticleShape shape = Particle::ParticleShape::Sphere;
     Vector4 color = Vector4(1, 1, 1, 1);
     float scale = 2.0f;
+
+    INTEGRATOR integrator = VERLET;
+    int maxParticles = -1;
+    int spawned = 0;
 };

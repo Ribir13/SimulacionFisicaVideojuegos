@@ -21,12 +21,11 @@ private:
 
 	bool active = true;
 
-	Particle* anchor = nullptr;
 	Particle* p = nullptr;
-	SpringForceGenerator* spring = nullptr;
+	AnchoredSpringFG* spring = nullptr;
 
-	double k = 50.0;
-	double forceTime = 0.0;
 	bool useEuler = true;
+
+	ParticleGenerator* gen = nullptr;
 };
 
