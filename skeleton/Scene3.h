@@ -23,5 +23,7 @@ private:
 	const double gFixedTimestep = 1.0 / 60.0;
 
 	bool active = true;
+
+	std::vector<ForceGenerator*> forceGens;
 };
 

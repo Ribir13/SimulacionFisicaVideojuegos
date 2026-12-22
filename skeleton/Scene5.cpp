@@ -10,13 +10,19 @@ void Scene5::init() {
 
     useEuler = true;
 
-    gen = m_ps->addGen(0.01f, Vector3D(0.0f, 0.0f, 0.0f), Vector3D(-90.0f, 20.0f, -90.0f), 1000000.0f, ParticleGenerator::POINT, 0.0f, 0.0f, 4.0f);
-    gen->custom(Particle::ParticleShape::Sphere, Vector4(1.0f, 0.0f, 0.0f, 1.0f));
-    gen->setMaxParticles(1);
+    gen = m_ps->addGen(1.0f, Vector3D(0.0f, 0.0f, 0.0f), Vector3D(-90.0f, 20.0f, -90.0f), 1000000.0f, ParticleGenerator::POINT, 0.0f, 0.0f, 4.0f);
+    gen->setMaxParticles(0);
     gen->setIntegrator(ParticleGenerator::EULER);
 
-    spring = m_ps->addAnchoredSpringGen(50.0, 20.0, Vector3D(-90.0f, 40.0f, -90.0f));
-    m_ps->addGravGenToAll(50.0f);
+    p = new Particle(4.0f, Vector3D(-90.0f, 20.0f, -90.0f), Vector3D(0.0f, 0.0f, 0.0f), Vector3D(0.0f, 0.0f, 0.0f), 0.98f,
+        1000000.0f, Particle::ParticleShape::Sphere, Vector4(1.0f, 0.0f, 0.0f, 1.0f));
+    gen->addParticle(p);
+
+    spring = new AnchoredSpringFG(50.0, 20.0, Vector3D(-90.0f, 40.0f, -90.0f));
+    p->addForceGenerator(spring);
+
+    forceGens.push_back(new ForceGravity(50.0f));
+    m_ps->addForce(forceGens.back());
 }
 
 void Scene5::update(double dt)
@@ -27,6 +33,18 @@ void Scene5::update(double dt)
 
     while (gPhysicsTimeAccumulator >= gFixedTimestep)
     {
+        for (auto it = forceGens.begin(); it != forceGens.end();) {
+            ForceGenerator* fg = *it;
+            fg->update(gFixedTimestep);
+            if (fg->isFinished()) {
+                m_ps->removeForce(fg);
+                delete fg;
+                it = forceGens.erase(it);
+            }
+            else {
+                ++it;
+            }
+        }
         if (m_ps != nullptr) {
             m_ps->update(gFixedTimestep);
         }
@@ -37,11 +55,14 @@ void Scene5::update(double dt)
 void Scene5::keyPress(unsigned char key, const physx::PxTransform& camera) {
     switch (key) {
     case('m'):
-        m_ps->toogleForces();
-        active = !active;
+        for (auto* fg : forceGens) {
+            fg->setActive(!fg->getActive());
+        }
+        spring->setActive(!spring->getActive());
         break;
     case('p'): //empujon
-        m_ps->addPushForceToAll(Vector3D(1.0f, 0.0f, 0.0f), 500.0f, 0.2f);
+        forceGens.push_back(new PushForce(Vector3D(1.0f, 0.0f, 0.0f), 500.0f, 0.2f));
+        m_ps->addForce(forceGens.back());
         break;
         //AUMETNAR Y DISMINUIR K
     case('+'):
@@ -61,6 +82,10 @@ void Scene5::keyPress(unsigned char key, const physx::PxTransform& camera) {
 void Scene5::cleanup() {
     delete m_ps;
     m_ps = nullptr;
-    gen = nullptr;
-    spring = nullptr;
+    for (auto* fg : forceGens) {
+        delete fg;
+    }
+    forceGens.clear();
+    delete spring;
+    p = nullptr;
 }

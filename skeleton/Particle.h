@@ -4,6 +4,8 @@
 #include "PxPhysics.h"
 #include "RenderUtils.hpp"
 
+class ForceGenerator;
+
 class Particle
 {
 public:
@@ -19,10 +21,13 @@ public:
 	void integrateVerlet(double t);
 
 	bool isDead();
-	void updateLife(double dt);
+	void update(double dt);
 
 	void addForce(Vector3D force);
 	void resetForce();
+
+	void addForceGenerator(ForceGenerator* fg);
+	void removeForceGenerator(ForceGenerator* fg);
 
 	void custom(ParticleShape ps, Vector4 Color, float Scale = 2.0f);
 
@@ -48,5 +53,7 @@ protected:
 
 	float iniScale;
 	float iniTimeToLive;
+
+	std::vector<ForceGenerator*> forceGens;
 };
 

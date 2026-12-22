@@ -2,11 +2,12 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include "ParticleSystem.h"
 
-ParticleGenerator::ParticleGenerator(float SpawnTime, Vector3D Vel, Vector3D Pos, float LifeTime,
+ParticleGenerator::ParticleGenerator(ParticleSystem* System, float SpawnTime, Vector3D Vel, Vector3D Pos, float LifeTime,
     TYPE type, float Spread, float Radius, float Mass) : 
     spawnTime(SpawnTime), vel(Vel), pos(Pos), lifeTime(LifeTime), mass(Mass),
-     type(type), spread(Spread), radius(Radius), m_engine(std::random_device{}()), uniformDist(-1.0f, 1.0f), gaussDist(0.0f, 1.0f) {
+     type(type), spread(Spread), radius(Radius), m_engine(std::random_device{}()), uniformDist(-1.0f, 1.0f), gaussDist(0.0f, 1.0f), system(System) {
     typedist = TYPEDIST::GAUSS;
     scaling = false;
     randColor = false;
@@ -17,7 +18,10 @@ ParticleGenerator::~ParticleGenerator() {
         delete p;
     }
     particles.clear();
-    forceGens.clear();
+    for (auto* p : extraParticles) {
+        delete p;
+    }
+    extraParticles.clear();
 }
 
 void ParticleGenerator::update(double dt) {
@@ -32,38 +36,40 @@ void ParticleGenerator::update(double dt) {
     for (auto it = particles.begin(); it != particles.end(); ) {
         Particle* p = *it;
 
-        p->resetForce();
-        for (auto* fg : forceGens) {
-            fg->updateForce(p, dt);
-        }
-        switch (integrator) {
-            case EULER:      
-                p->integrateEuler(dt);     
-                break;
-            case SEMI_EULER:
-                p->integrateSemiEuler(dt); 
-                break;
-            case VERLET:     
-                p->integrateVerlet(dt);    
-                break;
-        }
-
-        p->updateLife(dt);
+        updateParticle(p, dt);
 
         if (p->isDead()) {
             delete p;
             it = particles.erase(it);
         }
         else {
+            if (scaling) {
+                p->updateScale();
+            }
             ++it;
         }
-        if (scaling) {
-            p->updateScale();
-        }
+    }
+    for (auto* p : extraParticles) {
+        updateParticle(p, dt);
     }
 }
 
-void ParticleGenerator::newParticle() {
+void ParticleGenerator::updateParticle(Particle* p, double dt) {
+    p->update(dt);
+    switch (integrator) {
+    case EULER:
+        p->integrateEuler(dt);
+        break;
+    case SEMI_EULER:
+        p->integrateSemiEuler(dt);
+        break;
+    case VERLET:
+        p->integrateVerlet(dt);
+        break;
+    }
+}
+
+Particle* ParticleGenerator::newParticle() {
     Vector3D pPos = pos;
     Vector3D pVel = vel;
 
@@ -90,7 +96,12 @@ void ParticleGenerator::newParticle() {
     }
 
     Particle* p = new Particle(mass, pPos, pVel, Vector3D(0.0f, 0.0f, 0.0f), 0.98f, lifeTime, shape, theColor, scale);
+
+    for (auto* fg : system->getForces()) {
+        p->addForceGenerator(fg);
+    }
     particles.push_back(p);
+    return p;
 }
 
 float ParticleGenerator::randVal(float min, float max) {
@@ -110,15 +121,38 @@ void ParticleGenerator::custom(Particle::ParticleShape Shape, Vector4 Color, flo
     scale = Scale;
 }
 
-void ParticleGenerator::removeFG(ForceGenerator* fg) {
-    auto it = std::find(forceGens.begin(), forceGens.end(), fg);
-    if (it != forceGens.end()) {
-        forceGens.erase(it);
-    }
-}
-
 void ParticleGenerator::addForceToParticles(Vector3D force) {
     for (auto* p : particles) {
         p->addForce(force);
     }
+}
+void ParticleGenerator::addForceGenerator(ForceGenerator* fg) {
+    for (auto* p : particles) {
+        p->addForceGenerator(fg);
+    }
+    for (auto* p : extraParticles) {
+        p->addForceGenerator(fg);
+    }
+}
+
+void ParticleGenerator::removeForceGenerator(ForceGenerator* fg) {
+    for (auto* p : particles) {
+        p->removeForceGenerator(fg);
+    }
+    for (auto* p : extraParticles) {
+        p->removeForceGenerator(fg);
+    }
+}
+
+Particle* ParticleGenerator::spawnParticle() {
+    if (maxParticles >= 0 && spawned >= maxParticles) return nullptr;
+    ++spawned;
+    return newParticle();
+}
+
+void ParticleGenerator::addParticle(Particle* p) {
+    for (auto* fg : system->getForces()) {
+        p->addForceGenerator(fg);
+    }
+    extraParticles.push_back(p);
 }

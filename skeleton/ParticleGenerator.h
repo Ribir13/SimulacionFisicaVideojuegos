@@ -5,6 +5,8 @@
 #include <random>
 #include "ForceGravity.h"
 
+class ParticleSystem;
+
 class ParticleGenerator
 {
 public:
@@ -24,26 +26,31 @@ public:
         VERLET
     };
 
-    ParticleGenerator(float SpawnTime, Vector3D Vel, Vector3D Pos, float LifeTime,
+    ParticleGenerator(ParticleSystem* System, float SpawnTime, Vector3D Vel, Vector3D Pos, float LifeTime,
         TYPE type = POINT, float Spread = 5.3f, float Radius = 1.0f, float Mass = 1.0f); //variables opcionales .
     ~ParticleGenerator();
 
     void update(double dt);
-    void newParticle();
+    void updateParticle(Particle* p, double dt);
     void setDist(TYPEDIST t) { typedist = t; };
-    void addForceGenerator(ForceGenerator* fg) {forceGens.push_back(fg);}
+
+    Particle* newParticle();
+    Particle* spawnParticle();
+    void addForceGenerator(ForceGenerator* fg);
+    void removeForceGenerator(ForceGenerator* fg);
+
     void integrateParticles(double dt);
 
     void custom(Particle::ParticleShape Shape, Vector4 Color, float Scale = 2.0f);
     void setScaling(bool s) { scaling = s; }
     void setRandColor(bool s) { randColor = s; }
 
-    void removeFG(ForceGenerator* fg);
-
     void setIntegrator(INTEGRATOR i) { integrator = i; }
     void setMaxParticles(int m) { maxParticles = m; }
 
     void addForceToParticles(Vector3D force);
+
+    void addParticle(Particle* p);
 
 private:
     std::vector<Particle*> particles;
@@ -70,7 +77,7 @@ private:
 
     float randVal(float min, float max);
 
-    std::vector<ForceGenerator*> forceGens;
+    ParticleSystem* system;
 
     Particle::ParticleShape shape = Particle::ParticleShape::Sphere;
     Vector4 color = Vector4(1, 1, 1, 1);
@@ -79,4 +86,6 @@ private:
     INTEGRATOR integrator = VERLET;
     int maxParticles = -1;
     int spawned = 0;
+
+    std::vector<Particle*> extraParticles;
 };

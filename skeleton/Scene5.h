@@ -27,5 +27,7 @@ private:
 	bool useEuler = true;
 
 	ParticleGenerator* gen = nullptr;
+
+	std::vector<ForceGenerator*> forceGens;
 };
 

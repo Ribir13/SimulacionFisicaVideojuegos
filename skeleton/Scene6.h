@@ -23,7 +23,15 @@ private:
 	Particle* p2 = nullptr;
 	SpringForceGenerator* f1 = nullptr;
 	SpringForceGenerator* f2 = nullptr;
+	
+	//para comparar
+	Particle* p3 = nullptr;
+	Particle* p4 = nullptr;
+	SpringForceGenerator* f3 = nullptr;
+	SpringForceGenerator* f4 = nullptr;
 
 	bool active = true;
+
+	std::vector<ForceGenerator*> forceGens;
 };
 

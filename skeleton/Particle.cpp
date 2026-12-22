@@ -1,5 +1,7 @@
 #include "Particle.h"
 
+#include "ForceGenerator.h"
+#include <algorithm>
 #include <cmath>
 
 Particle::Particle(float Mass, Vector3D Pos, Vector3D Vel, Vector3D Acc, float Damp, float Time, ParticleShape ps, Vector4 Color, float Scale) {
@@ -32,8 +34,7 @@ Particle::~Particle() {
     }
 }
 
-void Particle::integrateEuler(double t)
-{
+void Particle::integrateEuler(double t){
     Vector3D p = pose.p;
     prevPos = p;
 
@@ -44,9 +45,8 @@ void Particle::integrateEuler(double t)
     pp = true;
 
 }
-void Particle::integrateSemiEuler
-(double t)
-{
+
+void Particle::integrateSemiEuler (double t){
     Vector3D p = pose.p;
     prevPos = p;
 
@@ -76,7 +76,11 @@ bool Particle::isDead() {
     return timeToLive <= 0.0f;
 }
 
-void Particle::updateLife(double dt) {
+void Particle::update(double dt) {
+    resetForce();
+    for (auto* fg : forceGens) {
+        fg->updateForce(this, dt);
+    }
     timeToLive -= static_cast<float>(dt);
 }
 
@@ -109,4 +113,13 @@ void Particle::updateScale() {
     if (!isDead()) {
         renderItem->scale = iniScale * (timeToLive / iniTimeToLive);
     }
+}
+
+void Particle::addForceGenerator(ForceGenerator* fg) {
+    forceGens.push_back(fg);
+}
+
+void Particle::removeForceGenerator(ForceGenerator* fg) {
+    auto it = std::find(forceGens.begin(), forceGens.end(), fg);
+    if (it != forceGens.end()) forceGens.erase(it);
 }

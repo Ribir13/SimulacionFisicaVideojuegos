@@ -19,7 +19,8 @@ void Scene4::init() {
     //m_ps->addGravGenToAll(-20.0f);
     //m_ps->addGravGen(40.0f, ps);
     //m_ps->addWindGenToAll(Vector3D(-90.0f, -20.0f, -90.0f), 100.0f, 90.0f, Vector3D(20, 0, 0), 0.5f);
-    m_ps->addTornadoGenToAll(9.0f, Vector3D(-90, 0, -90), 200.0f, 40000.0f, 1.0f);
+    forceGens.push_back(new ForceTornado(9.0f, Vector3D(-90, 0, -90), 200.0f, 40000.0f, 1.0f));
+    m_ps->addForce(forceGens.back());
 }
 
 void Scene4::update(double dt)
@@ -30,6 +31,18 @@ void Scene4::update(double dt)
 
     while (gPhysicsTimeAccumulator >= gFixedTimestep)
     {
+        for (auto it = forceGens.begin(); it != forceGens.end();) {
+            ForceGenerator* fg = *it;
+            fg->update(gFixedTimestep);
+            if (fg->isFinished()) {
+                m_ps->removeForce(fg);
+                delete fg;
+                it = forceGens.erase(it);
+            }
+            else {
+                ++it;
+            }
+        }
         if (m_ps != nullptr) {
             m_ps->update(gFixedTimestep);
         }
@@ -40,8 +53,10 @@ void Scene4::update(double dt)
 void Scene4::keyPress(unsigned char key, const physx::PxTransform& camera) {
     switch (key) {
     case('p'):
-        if (active)
-            m_ps->addExplGenToAll(Vector3D(-90.0f, 10.0f, -90.0f), 500.0f, 10000.0f, 0.4f);
+        if (active) {
+            forceGens.push_back(new ForceExplosion(Vector3D(-90.0f, 10.0f, -90.0f), 500.0f, 10000.0f, 0.4f));
+            m_ps->addForce(forceGens.back());
+        }
         break;
     case('m'):
         m_ps->toogleForces();
@@ -53,6 +68,10 @@ void Scene4::keyPress(unsigned char key, const physx::PxTransform& camera) {
 void Scene4::cleanup() {
     delete m_ps;
     m_ps = nullptr;
+    for (auto* fg : forceGens) {
+        delete fg;
+    }
+    forceGens.clear();
 }
 
 void Scene4::setColorByDot(RenderItem*& renderItem, physx::PxShape* esfera, physx::PxTransform* transform, double dot)
