@@ -67,6 +67,8 @@ const double gFixedTimestep = 1.0 / 60.0;
 EscenaSolidosRigidos gEscenaP5;
 EjerciciosCuaterniones gEjerciciosP5;
 
+bool p5 = false;
+
 void initPhysics(bool interactive)
 {
 	PX_UNUSED(interactive);
@@ -219,30 +221,43 @@ void keyPress(unsigned char key, const PxTransform& camera)
 	gEjerciciosP5.keyPress(key);
 
 	PX_UNUSED(camera);
-	if (key == '0') {
-		SceneManager::instance().changeScene("Scene0");
+
+	if (key == 'Y')
+	{
+		p5 = !p5;
+		if (p5)
+		{
+			SceneManager::instance().changeScene("EscenaVacia");
+		}
 	}
-	else if (key == '1') {
-		SceneManager::instance().changeScene("Scene1");
+
+	if (!p5){
+		if (key == '0') {
+			SceneManager::instance().changeScene("Scene0");
+		}
+		else if (key == '1') {
+			SceneManager::instance().changeScene("Scene1");
+		}
+		else if (key == '2') {
+			SceneManager::instance().changeScene("Scene2");
+		}
+		else if (key == '3') {
+			SceneManager::instance().changeScene("Scene3");
+		}
+		else if (key == '4') {
+			SceneManager::instance().changeScene("Scene4");
+		}
+		else if (key == '5') {
+			SceneManager::instance().changeScene("Scene5");
+		}
+		else if (key == '6') {
+			SceneManager::instance().changeScene("Scene6");
+		}
+		else if (key == '7') {
+			SceneManager::instance().changeScene("Scene7");
+		}
 	}
-	else if (key == '2') {
-		SceneManager::instance().changeScene("Scene2");
-	}
-	else if (key == '3') {
-		SceneManager::instance().changeScene("Scene3");
-	}
-	else if (key == '4') {
-		SceneManager::instance().changeScene("Scene4");
-	}
-	else if (key == '5') {
-		SceneManager::instance().changeScene("Scene5");
-	}
-	else if (key == '6') {
-		SceneManager::instance().changeScene("Scene6");
-	}
-	else if (key == '7') {
-		SceneManager::instance().changeScene("Scene7");
-	}
+
 	SceneManager::instance().keyPress(key, camera);
 }
 
