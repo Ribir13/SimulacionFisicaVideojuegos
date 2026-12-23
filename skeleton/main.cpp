@@ -29,6 +29,7 @@
 #include "Scene4.h"
 #include "Scene5.h"
 #include "Scene6.h"
+#include "Scene7.h"
 
 #include "Practica5/EscenaSolidosRigidos.h"
 #include "Practica5/EjerciciosCuaterniones.h"
@@ -122,6 +123,7 @@ void initPhysics(bool interactive)
 	SceneManager::instance().registerScene<Scene4>("Scene4");
 	SceneManager::instance().registerScene<Scene5>("Scene5");
 	SceneManager::instance().registerScene<Scene6>("Scene6");
+	SceneManager::instance().registerScene<Scene7>("Scene7");
 
 	// Cargar la escena inicial
 	//SceneManager::instance().changeScene("EscenaVacia");
@@ -237,6 +239,9 @@ void keyPress(unsigned char key, const PxTransform& camera)
 	}
 	else if (key == '6') {
 		SceneManager::instance().changeScene("Scene6");
+	}
+	else if (key == '7') {
+		SceneManager::instance().changeScene("Scene7");
 	}
 	SceneManager::instance().keyPress(key, camera);
 }

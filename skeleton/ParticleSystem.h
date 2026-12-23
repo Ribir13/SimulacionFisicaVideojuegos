@@ -10,6 +10,7 @@
 #include "SpringForceGenerator.h"
 #include "AnchoredSpringFG.h"
 #include "ForceStretchRubber.h"
+#include "BuoyancyForceGenerator.h"
 
 class ParticleSystem
 {

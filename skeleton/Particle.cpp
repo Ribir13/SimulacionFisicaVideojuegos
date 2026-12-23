@@ -22,6 +22,9 @@ Particle::Particle(float Mass, Vector3D Pos, Vector3D Vel, Vector3D Acc, float D
     else if (ps == ParticleShape::Square) {
         shape = CreateShape(physx::PxBoxGeometry(Scale, Scale, Scale));
     }
+    else if (ps == ParticleShape::Plane) {
+        shape = CreateShape(physx::PxBoxGeometry(Scale, 0.1f, Scale));
+    }
 
     renderItem = new RenderItem(shape, &pose, Color);
     renderItem->scale = Scale;

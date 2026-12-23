@@ -41,6 +41,8 @@
     <ClCompile Include="AnchoredSpringFG.cpp" />
     <ClCompile Include="PushForce.cpp" />
     <ClCompile Include="ForceStretchRubber.cpp" />
+    <ClCompile Include="BuoyancyForceGenerator.cpp" />
+    <ClCompile Include="Scene7.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -86,6 +88,8 @@
     <ClInclude Include="AnchoredSpringFG.h" />
     <ClInclude Include="PushForce.h" />
     <ClInclude Include="ForceStretchRubber.h" />
+    <ClInclude Include="BuoyancyForceGenerator.h" />
+    <ClInclude Include="Scene7.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">
