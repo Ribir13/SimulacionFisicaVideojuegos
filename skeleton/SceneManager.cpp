@@ -57,3 +57,10 @@ void SceneManager::keyPress(unsigned char key, const physx::PxTransform& cameraT
         m_currentScene->keyPress(key, cameraTransform);
     }
 }
+
+void SceneManager::handleMouseCallback(float x, float y, const physx::PxTransform& cameraTransform) {
+    if (m_currentScene != nullptr) {
+        m_currentScene->handleMouseCallback(x, y, cameraTransform);
+    }
+}
+

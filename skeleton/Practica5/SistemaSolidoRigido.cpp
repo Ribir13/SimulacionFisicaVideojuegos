@@ -114,6 +114,20 @@ SolidoRigido* SistemaSolidoRigido::crearCajaDinamica(PxPhysics* physics, PxScene
 	return new SolidoRigido(actor, ri, "caja", vidaMax);
 }
 
+SolidoRigido* SistemaSolidoRigido::crearEsferaDinamica(PxPhysics* physics, PxScene* scene, PxTransform pose, float radio, float densidad, Vector4 color, float vidaMax){
+	// Creamos el actor dinámico
+	PxRigidDynamic* actor = physics->createRigidDynamic(pose);
+	PxShape* forma = CreateShape(PxSphereGeometry(radio));
+	actor->attachShape(*forma);
+	PxRigidBodyExt::updateMassAndInertia(*actor, densidad);
+	actor->setActorFlag(PxActorFlag::eDISABLE_GRAVITY, true);
+	scene->addActor(*actor);
+
+	// Generamos un renderizado visual del SR dentro de nuestro espacio de renderizado.
+	RenderItem* ri = new RenderItem(forma, actor, color);
+	return new SolidoRigido(actor, ri, "esfera", vidaMax);
+}
+
 SolidoRigido* SistemaSolidoRigido::crearCajaEstatica(PxPhysics* physics, PxScene* scene, PxTransform pose, Vector3 mitades, Vector4 color)
 {
 	// Genero un solido rigido estatico (SR) de Physx segun lo visto en la teoria.
@@ -139,4 +153,13 @@ SolidoRigido* SistemaSolidoRigido::crearCajaDinamicaInerciaManual(PxPhysics* phy
 
 	RenderItem* ri = new RenderItem(forma, actor, color);
 	return new SolidoRigido(actor, ri, "caja_inercia", vidaMax);
+}
+
+void SistemaSolidoRigido::clear()
+{
+	for (auto s : _solidos) {
+		_registro.deleteSolidoRegistry(s);
+		delete s;
+	}
+	_solidos.clear();
 }

@@ -12,6 +12,11 @@ public:
 	void cleanup();
 	void keyPress(unsigned char key);
 
+	//gETTERS
+	SistemaSolidoRigido* getSystem() { return _sistema; }
+	PxPhysics* getPhysics() { return _physics; }
+	PxScene* getScene() { return _scene; }
+
 protected:
 	bool _activa;
 	PxPhysics* _physics;

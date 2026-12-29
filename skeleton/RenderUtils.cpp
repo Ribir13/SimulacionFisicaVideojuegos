@@ -4,7 +4,7 @@
 
 #include "core.hpp"
 #include "RenderUtils.hpp"
-
+#include "SceneManager.h"
 
 using namespace physx;
 
@@ -49,7 +49,8 @@ namespace
 
 void motionCallback(int x, int y)
 {
-	sCamera->handleMotion(x, y);
+	//PARA EL PROYECTYO FINAL
+	//sCamera->handleMotion(x, y);
 }
 
 void keyboardCallback(unsigned char key, int x, int y)
@@ -64,6 +65,10 @@ void keyboardCallback(unsigned char key, int x, int y)
 void mouseCallback(int button, int state, int x, int y)
 {
 	sCamera->handleMouse(button, state, x, y);
+	if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN)
+	{
+		SceneManager::instance().handleMouseCallback(x, y, sCamera->getTransform());
+	}
 }
 
 void idleCallback()
@@ -185,3 +190,4 @@ PxShape* CreateShape(const PxGeometry& geo, const PxMaterial* mat)
 	PxShape* shape = gPhysics->createShape(geo, *mat);
 	return shape;
 }
+

@@ -38,8 +38,11 @@ public:
 
 	// Creacion de solidos rigidos (los generadores de fuerza solo se encargan de aplicarles fuerzas).
 	static SolidoRigido* crearCajaDinamica(PxPhysics* physics, PxScene* scene, PxTransform pose, Vector3 mitades, float densidad, Vector4 color, float vidaMax = -1.0f);
+	static SolidoRigido* crearEsferaDinamica(PxPhysics* physics, PxScene* scene, PxTransform pose, float radio, float densidad, Vector4 color, float vidaMax = -1.0f);
 	static SolidoRigido* crearCajaEstatica(PxPhysics* physics, PxScene* scene, PxTransform pose, Vector3 mitades, Vector4 color);
 	static SolidoRigido* crearCajaDinamicaInerciaManual(PxPhysics* physics, PxScene* scene, PxTransform pose, Vector3 mitades, float masa, Vector3 inercia, Vector4 color, float vidaMax = -1.0f);
+
+	void clear();
 
 protected:
 	// Genera un nuevo solido en una posicion con dispersion uniforme y con una velocidad que sigue una

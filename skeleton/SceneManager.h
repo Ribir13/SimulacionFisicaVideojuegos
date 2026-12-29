@@ -35,6 +35,7 @@ public:
 
     // Reenvía eventos de teclado a la escena actual.
     void keyPress(unsigned char key, const physx::PxTransform& cameraTransform);
+    void handleMouseCallback(float x, float y, const physx::PxTransform& cameraTransform);
 
     // Devuelve un puntero a la escena actual (no toma propiedad).
     [[nodiscard]] Scene* getCurrentScene() const { return m_currentScene.get(); }

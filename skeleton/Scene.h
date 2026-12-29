@@ -33,6 +33,9 @@ public:
     // Método opcional que puede ser sobrescrito por escenas que lo necesiten.
     virtual void keyPress(unsigned char key, const physx::PxTransform& cameraTransform) {}
 
+    //Pal raton
+    virtual void handleMouseCallback(float x, float y, const physx::PxTransform& cameraTransform) {}
+
     // Devuelve el nombre identificador de la escena.
     [[nodiscard]] const std::string& getName() const { return m_name; }
 
