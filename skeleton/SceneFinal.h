@@ -43,11 +43,15 @@ private:
     //Particulas y borrado de balas
     ParticleSystem* sparks = nullptr;
     ParticleGenerator* sparkGen = nullptr;
-    ForceGravity* sparkGravity = nullptr;
+    ForceGravity* gravity = nullptr;
     void checkHits();
     void explode(PxVec3 position);
 
     //AGUA
     PxTransform waterTr;
     RenderItem* water = nullptr;
+
+    //LLUVIA
+    ParticleSystem* rain = nullptr;
+    ParticleGenerator* rainGen = nullptr;
 };

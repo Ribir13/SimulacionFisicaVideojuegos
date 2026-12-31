@@ -54,6 +54,8 @@ public:
 
     void setPosition(Vector3D p) {pos = p;}
 
+    void setSpawnArea(float width, float depth);
+
 private:
     std::vector<Particle*> particles;
 
@@ -90,4 +92,7 @@ private:
     int spawned = 0;
 
     std::vector<Particle*> extraParticles;
+
+    bool areaSpawn = false;
+    float areaWidth, areaDepth;
 };

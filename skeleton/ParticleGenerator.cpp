@@ -70,8 +70,13 @@ void ParticleGenerator::updateParticle(Particle* p, double dt) {
 }
 
 Particle* ParticleGenerator::newParticle() {
-    Vector3D pPos = pos;
     Vector3D pVel = vel;
+    Vector3D pPos = pos;
+
+    if (areaSpawn) {
+        pPos.x += randVal(-areaWidth / 2.0f, areaWidth / 2.0f);
+        pPos.z += randVal(-areaDepth / 2.0f, areaDepth / 2.0f);
+    }
 
     float x = randVal(-1.0f, 1.0f);
     float y = randVal(-1.0f, 1.0f);
@@ -107,10 +112,18 @@ Particle* ParticleGenerator::newParticle() {
 float ParticleGenerator::randVal(float min, float max) {
     switch (typedist) {
     case UNI:
-        return uniformDist(m_engine);
+        return std::uniform_real_distribution<float>(min, max)(m_engine);
 
     case GAUSS:
-        return gaussDist(m_engine);
+        float r = gaussDist(m_engine);
+        if (r < min) {
+            r = min;
+        }
+        else if (r > max) {
+            r = max;
+        }
+
+        return r;
     }
 }
 
@@ -155,4 +168,11 @@ void ParticleGenerator::addParticle(Particle* p) {
         p->addForceGenerator(fg);
     }
     extraParticles.push_back(p);
+}
+
+void ParticleGenerator::setSpawnArea(float width, float depth)
+{
+    areaWidth = width;
+    areaDepth = depth;
+    areaSpawn = true;
 }

@@ -20,15 +20,24 @@ void SceneFinal::init() {
     sparkGen->custom(Particle::ParticleShape::Sphere, Vector4(0.9f, 0.75f, 0.0f, 1.0f), 0.5f);
     sparkGen->setIntegrator(ParticleGenerator::SEMI_EULER);
     sparkGen->setScaling(true);
-    sparkGravity = new ForceGravity(-9.8f);
-    sparks->addForce(sparkGravity);
+    gravity = new ForceGravity(-9.8f);
+    sparks->addForce(gravity);
 
     display_text = "Puntos: 0";
 
     //AGUA
-    waterTr = PxTransform(PxVec3(17.0f, 28.0f, 150.0f), PxQuat(PxIdentity));
-    PxShape* waterShape = CreateShape(PxBoxGeometry(500.0f, 0.1f, 500.0f));
+    waterTr = PxTransform(PxVec3(20.0f, 20.0f, 150.0f), PxQuat(PxIdentity));
+    PxShape* waterShape = CreateShape(PxBoxGeometry(1000.0f, 0.1f, 1000.0f));
     water = new RenderItem(waterShape, &waterTr, Vector4(0.0f, 0.3f, 0.8f, 1.0f));
+
+    //LLUVIA
+    rain = new ParticleSystem();
+    rainGen = rain->addGen(0.002f, Vector3D(0.0f, -5.0f, 0.0f), Vector3D(20.0f, 90.0f, 10.0f), 4.0f, ParticleGenerator::POINT, 0.0f);
+    rainGen->setSpawnArea(200.0f, 200.0f);
+    rainGen->setDist(ParticleGenerator::UNI);
+    rainGen->setIntegrator(ParticleGenerator::SEMI_EULER);
+    rainGen->custom(Particle::ParticleShape::Sphere, Vector4(0.5f, 0.7f, 1.0f, 0.7f), 0.25f);
+    rain->addForce(gravity);
 }
 
 void SceneFinal::update(double dt) {
@@ -41,6 +50,7 @@ void SceneFinal::update(double dt) {
     checkHits();
     rotateFrisbees(dt);
     sparks->update(dt);
+    rain->update(dt);
 }
 
 void SceneFinal::cleanup() {
@@ -53,10 +63,13 @@ void SceneFinal::cleanup() {
 
     delete sparks;
     sparks = nullptr;
-    delete sparkGravity;
-    sparkGravity = nullptr;
+    delete gravity;
+    gravity = nullptr;
     water->release();
     water = nullptr;
+    delete rain;
+    rain = nullptr;
+    rainGen = nullptr;
 }
 
 void SceneFinal::handleMouseCallback(float x, float y, const physx::PxTransform& cameraTransform) {

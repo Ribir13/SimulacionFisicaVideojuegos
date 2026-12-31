@@ -49,8 +49,8 @@ namespace
 
 void motionCallback(int x, int y)
 {
-	//PARA EL PROYECTYO FINAL
-	//sCamera->handleMotion(x, y);
+	//PARA EL PROYECTYO FINAL CAMARAFINAL
+    //sCamera->handleMotion(x, y);
 }
 
 void keyboardCallback(unsigned char key, int x, int y)
