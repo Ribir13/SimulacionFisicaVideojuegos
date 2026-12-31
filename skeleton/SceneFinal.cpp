@@ -1,5 +1,6 @@
 #include "SceneFinal.h"
 #include "Practica5/EscenaSolidosRigidos.h"
+using namespace std;
 
 extern EscenaSolidosRigidos gEscenaP5;
 
@@ -11,15 +12,30 @@ void SceneFinal::init() {
 
     spawnTimer = 0.0f;
     nextSpawn = randomInterval(spawnIntervalMin, spawnIntervalMax);
+
+    score = 0;
+
+    sparks = new ParticleSystem();
+    sparkGen = sparks->addGen(1000000.0f, Vector3D(0.0f, 0.0f, 0.0f), Vector3D(0.0f, 0.0f, 0.0f), 0.8f, ParticleGenerator::POINT, 6.0f);
+    sparkGen->custom(Particle::ParticleShape::Sphere, Vector4(0.9f, 0.75f, 0.0f, 1.0f), 0.5f);
+    sparkGen->setIntegrator(ParticleGenerator::SEMI_EULER);
+    sparkGen->setScaling(true);
+    sparkGravity = new ForceGravity(-9.8f);
+    sparks->addForce(sparkGravity);
+
+    display_text = "Puntos: 0";
 }
 
 void SceneFinal::update(double dt) {
-    spawnTimer += dt;
+    spawnTimer += dt; shootTimer += dt;
     if (spawnTimer >= nextSpawn) {
         spawnTimer = 0.0f;
         nextSpawn = randomInterval(spawnIntervalMin, spawnIntervalMax);
         spawnTarget(randomInterval(0.0f, 2.0f) < 1.0f);//para elegir si se envia por la izquierda o por la derecha
     }
+    checkHits();
+    rotateFrisbees(dt);
+    sparks->update(dt);
 }
 
 void SceneFinal::cleanup() {
@@ -29,10 +45,19 @@ void SceneFinal::cleanup() {
         gEscenaP5.getSystem()->clear();
     }
     system = nullptr;
+
+    delete sparks;
+    sparks = nullptr;
+    delete sparkGravity;
+    sparkGravity = nullptr;
 }
 
 void SceneFinal::handleMouseCallback(float x, float y, const physx::PxTransform& cameraTransform) {
-    gun->shoot(static_cast<int>(x), static_cast<int>(y), cameraTransform);
+    if (shootTimer >= shootCooldown) {
+        shootTimer = 0.0f;
+        gun->shoot(x, y, cameraTransform);
+        system->getSolidos().back()->comprobarDinamico()->setName("bullet");
+    }
 }
 
 float SceneFinal::randomInterval(float min, float max) {
@@ -88,9 +113,53 @@ void SceneFinal::spawnTarget(bool fromLeft)
 
     PxVec3 velocity = right * (velX * (-side)) + PxVec3(0.0f, velY, 0.0f);
 
-    SolidoRigido* obs = SistemaSolidoRigido::crearCajaDinamica(gEscenaP5.getPhysics(), gEscenaP5.getScene(), PxTransform(start), 
+    //Invocacion
+    SolidoRigido* obs = SistemaSolidoRigido::crearCajaDinamica(gEscenaP5.getPhysics(), gEscenaP5.getScene(), PxTransform(start, PxQuat(PxIdentity)),
         obsFrisbeeSize, obsDensity, Vector4(1.0f, 0.3f, 0.0f, 1.0f), obsLifeTime);
 
     obs->comprobarDinamico()->setLinearVelocity(velocity);
+    obs->comprobarDinamico()->setName("frisbee");
     system->agregar(obs);
+}
+
+void SceneFinal::rotateFrisbees(float dt) {
+    for (auto* solid : system->getSolidos()) {
+        PxRigidDynamic* body = solid->comprobarDinamico();
+        if (string(body->getName()) == "frisbee") {
+            float angulo = (frisbeeSpinSpeed * dt) / 2.0f;
+            PxQuat quat(0 * sin(angulo), 1 * sin(angulo), 0 * sin(angulo), cos(angulo));
+
+            PxTransform tr = body->getGlobalPose();
+            tr.q = (tr.q * quat).getNormalized(); //quaterniobn interior para rotarlo.
+            body->setGlobalPose(tr);
+        }
+    }
+}
+
+void SceneFinal::checkHits() {
+    for (auto* solid : system->getSolidos()) {
+        PxRigidDynamic* body = solid->comprobarDinamico();
+
+        if (body->userData) {  //LAS COSAS LLAMADAS HIT NO SE COMPRUEBAN, POR LO QUE NO LES PASARÁ NADA SI VUELVEN A CHOCAR CON COSAS
+            std::string name = body->getName();
+            if (name == "bullet") { //BALA: Ha chocado, puntua y se aparta
+                explode(body->getGlobalPose().p);
+                body->setName("hit");
+                body->setGlobalPose(PxTransform(PxVec3(0.0f, -100.0f, 0.0f)));
+            }
+            else if (name == "frisbee") { //FRISBEE se anota como golpeado y por tanto deja de puntuar
+                body->setName("hit");
+                score++;
+                display_text = "Puntos: " + std::to_string(score);
+                solid->getRenderItem()->color = Vector4(0.5f, 0.5f, 0.5f, 1.0f);
+            }
+        }
+    }
+}
+
+void SceneFinal::explode(PxVec3 position) {
+    sparkGen->setPosition(Vector3D(position));
+    for (int i = 0; i < 30; i++) {
+        sparkGen->spawnParticle();
+    }
 }

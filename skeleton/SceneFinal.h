@@ -14,9 +14,15 @@ public:
     virtual void handleMouseCallback(float x, float y, const physx::PxTransform& cameraTransform) override;
     
     void spawnTarget(bool fromLeft);
+
 private:
+    //PISTOLA
     SistemaSolidoRigido* system = nullptr;
     ProyectileGun* gun = nullptr;
+    float shootCooldown = 0.5f; 
+    float shootTimer = 0.5f;
+
+    int score = 0;
 
     //OBSTACLES SPAWN INFO
     float spawnTimer = 0.0f;
@@ -29,4 +35,15 @@ private:
     float obsDistance = 30.0f;
     PxVec3 obsFrisbeeSize = PxVec3(2.0f, 0.5f, 2.0f);
     float obsDensity = 0.1f, obsLifeTime = 8.0f;
+
+    //QUATERNION
+    float frisbeeSpinSpeed = 15.0f;
+    void rotateFrisbees(float dt);
+
+    //Particulas y borrado de balas
+    ParticleSystem* sparks = nullptr;
+    ParticleGenerator* sparkGen = nullptr;
+    ForceGravity* sparkGravity = nullptr;
+    void checkHits();
+    void explode(PxVec3 position);
 };

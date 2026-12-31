@@ -269,6 +269,9 @@ void onCollision(physx::PxActor* actor1, physx::PxActor* actor2)
 {
 	PX_UNUSED(actor1);
 	PX_UNUSED(actor2);
+
+	actor1->userData = actor1;
+	actor2->userData = actor2;
 }
 
 

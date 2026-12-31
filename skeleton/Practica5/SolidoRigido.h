@@ -31,6 +31,8 @@ public:
 
 	std::string _nombre;
 
+	RenderItem* getRenderItem() { return _renderItem; }
+
 protected:
 	PxRigidActor* _actor;
 	RenderItem* _renderItem;

@@ -52,6 +52,8 @@ public:
 
     void addParticle(Particle* p);
 
+    void setPosition(Vector3D p) {pos = p;}
+
 private:
     std::vector<Particle*> particles;
 

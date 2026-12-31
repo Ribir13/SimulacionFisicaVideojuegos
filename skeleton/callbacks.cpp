@@ -21,7 +21,7 @@ physx::PxFilterFlags contactReportFilterShader(physx::PxFilterObjectAttributes a
 	return physx::PxFilterFlag::eDEFAULT;
 }
 
-void ContactReportCallback::onContact(const physx::PxContactPairHeader& pairHeader, const physx::PxContactPair* pairs, physx::PxU32 nbPairs)
+void ContactReportCallback::onContact(const physx::PxContactPairHeader& pairHeader, const physx::PxContactPair* pairs, physx::PxU32 nbPairs) //CLAVE
 {
 	PX_UNUSED(pairs);
 	PX_UNUSED(nbPairs);
