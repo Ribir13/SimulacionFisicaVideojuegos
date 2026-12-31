@@ -45,6 +45,7 @@
     <ClCompile Include="Scene7.cpp" />
     <ClCompile Include="ProyectileGun.cpp" />
     <ClCompile Include="SceneFinal.cpp" />
+    <ClCompile Include="BuoyancySR.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -94,6 +95,7 @@
     <ClInclude Include="Scene7.h" />
     <ClInclude Include="ProyectileGun.h" />
     <ClInclude Include="SceneFinal.h" />
+    <ClInclude Include="BuoyancySR.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">

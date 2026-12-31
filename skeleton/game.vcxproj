@@ -263,6 +263,7 @@
   <ItemGroup>
     <ClCompile Include="AnchoredSpringFG.cpp" />
     <ClCompile Include="BuoyancyForceGenerator.cpp" />
+    <ClCompile Include="BuoyancySR.cpp" />
     <ClCompile Include="callbacks.cpp" />
     <ClCompile Include="ForceExplosion.cpp" />
     <ClCompile Include="ForceGenerator.cpp" />
@@ -305,6 +306,7 @@
   <ItemGroup>
     <ClInclude Include="AnchoredSpringFG.h" />
     <ClInclude Include="BuoyancyForceGenerator.h" />
+    <ClInclude Include="BuoyancySR.h" />
     <ClInclude Include="callbacks.hpp" />
     <ClInclude Include="core.hpp" />
     <ClInclude Include="EmptyScene.h" />

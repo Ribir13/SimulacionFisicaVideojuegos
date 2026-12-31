@@ -34,7 +34,7 @@ private:
     //OBSTACLE STATS 
     float obsDistance = 30.0f;
     PxVec3 obsFrisbeeSize = PxVec3(2.0f, 0.5f, 2.0f);
-    float obsDensity = 0.1f, obsLifeTime = 8.0f;
+    float obsDensity = 0.1f, obsLifeTime = 15.0f;
 
     //QUATERNION
     float frisbeeSpinSpeed = 15.0f;
@@ -46,4 +46,8 @@ private:
     ForceGravity* sparkGravity = nullptr;
     void checkHits();
     void explode(PxVec3 position);
+
+    //AGUA
+    PxTransform waterTr;
+    RenderItem* water = nullptr;
 };

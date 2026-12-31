@@ -1,6 +1,6 @@
 #include "SistemaSolidoRigido.h"
 
-SistemaSolidoRigido::SistemaSolidoRigido(PxPhysics* physics, PxScene* scene) : _u(-1.0f, 1.0f)
+SistemaSolidoRigido::SistemaSolidoRigido(PxPhysics* physics, PxScene* scene) : _u(-1.0f, 1.0f), _buoyancy(10.0f, 1.0f, 1000.0f)
 {
 	_physics = physics;
 	_scene = scene;
@@ -80,6 +80,11 @@ void SistemaSolidoRigido::activarViento(bool activa, Vector3 vel)
 void SistemaSolidoRigido::activarTorbellino(bool activa)
 {
 	_torbellinoActivo = activa;
+}
+
+void SistemaSolidoRigido::activarFlotar(SolidoRigido* solido)
+{
+	_registro.addRegistry(&_buoyancy, solido);
 }
 
 void SistemaSolidoRigido::generadorSR()

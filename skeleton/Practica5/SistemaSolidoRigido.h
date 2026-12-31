@@ -6,6 +6,7 @@
 #include "VientoSR.h"
 #include "TorbellinoSR.h"
 #include "RegistroFuerzasSR.hpp"
+#include "../BuoyancySR.h"
 
 // Gestiona un conjunto de solidos rigidos: los genera automaticamente, les activa las fuerzas
 // del sistema y los elimina cuando mueren. Es el equivalente a vuestro ParticleSystem.
@@ -33,6 +34,7 @@ public:
 	void activarGravedad(bool activa);
 	void activarViento(bool activa, Vector3 vel = Vector3(20.0f, 0.0f, 0.0f));
 	void activarTorbellino(bool activa);
+	void activarFlotar(SolidoRigido* solido);
 
 	inline const std::vector<SolidoRigido*>& getSolidos() const { return _solidos; }
 
@@ -58,6 +60,7 @@ protected:
 	GravedadSR _gravedad;
 	VientoSR _viento;
 	TorbellinoSR _torbellino;
+	BuoyancySR _buoyancy;
 
 	bool _generando;
 	float _frecuencia; // segundos entre generaciones

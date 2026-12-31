@@ -24,6 +24,11 @@ void SceneFinal::init() {
     sparks->addForce(sparkGravity);
 
     display_text = "Puntos: 0";
+
+    //AGUA
+    waterTr = PxTransform(PxVec3(17.0f, 28.0f, 150.0f), PxQuat(PxIdentity));
+    PxShape* waterShape = CreateShape(PxBoxGeometry(500.0f, 0.1f, 500.0f));
+    water = new RenderItem(waterShape, &waterTr, Vector4(0.0f, 0.3f, 0.8f, 1.0f));
 }
 
 void SceneFinal::update(double dt) {
@@ -50,6 +55,8 @@ void SceneFinal::cleanup() {
     sparks = nullptr;
     delete sparkGravity;
     sparkGravity = nullptr;
+    water->release();
+    water = nullptr;
 }
 
 void SceneFinal::handleMouseCallback(float x, float y, const physx::PxTransform& cameraTransform) {
@@ -120,6 +127,7 @@ void SceneFinal::spawnTarget(bool fromLeft)
     obs->comprobarDinamico()->setLinearVelocity(velocity);
     obs->comprobarDinamico()->setName("frisbee");
     system->agregar(obs);
+    system->activarFlotar(obs);
 }
 
 void SceneFinal::rotateFrisbees(float dt) {
@@ -148,10 +156,16 @@ void SceneFinal::checkHits() {
                 body->setGlobalPose(PxTransform(PxVec3(0.0f, -100.0f, 0.0f)));
             }
             else if (name == "frisbee") { //FRISBEE se anota como golpeado y por tanto deja de puntuar
-                body->setName("hit");
-                score++;
-                display_text = "Puntos: " + std::to_string(score);
+                if (body->getGlobalPose().p.y <= 29.0f){  //eS QUE Si no en el agua por la flotacion acababan golpeandose frisbees entre si
+                    body->setActorFlag(PxActorFlag::eDISABLE_SIMULATION, true);
+                }
+                else {
+                    score++;
+                    display_text = "Puntos: " + std::to_string(score);
+
+                }
                 solid->getRenderItem()->color = Vector4(0.5f, 0.5f, 0.5f, 1.0f);
+                body->setName("hit");
             }
         }
     }
@@ -159,7 +173,7 @@ void SceneFinal::checkHits() {
 
 void SceneFinal::explode(PxVec3 position) {
     sparkGen->setPosition(Vector3D(position));
-    for (int i = 0; i < 30; i++) {
+    for (int i = 0; i < 20; i++) {
         sparkGen->spawnParticle();
     }
 }
