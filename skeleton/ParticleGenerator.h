@@ -42,19 +42,21 @@ public:
     void integrateParticles(double dt);
 
     void custom(Particle::ParticleShape Shape, Vector4 Color, float Scale = 2.0f);
+
     void setScaling(bool s) { scaling = s; }
     void setRandColor(bool s) { randColor = s; }
-
     void setIntegrator(INTEGRATOR i) { integrator = i; }
     void setMaxParticles(int m) { maxParticles = m; }
+    void setLimits(Vector3D min, Vector3D max);
 
     void addForceToParticles(Vector3D force);
 
     void addParticle(Particle* p);
 
-    void setPosition(Vector3D p) {pos = p;}
+    void setPosition(Vector3D p) {pos = p;}	
 
     void setSpawnArea(float width, float depth);
+
 
 private:
     std::vector<Particle*> particles;
@@ -91,8 +93,13 @@ private:
     int maxParticles = -1;
     int spawned = 0;
 
+    float minHeight = -0.0f;
+
     std::vector<Particle*> extraParticles;
 
     bool areaSpawn = false;
     float areaWidth, areaDepth;
+
+    Vector3D minLimits = Vector3D(-100000.0f, -100000.0f, -100000.0f);
+    Vector3D maxLimits = Vector3D(100000.0f, 100000.0f, 100000.0f);
 };

@@ -11,6 +11,7 @@ public:
     void init() override;
     void update(double dt) override;
     void cleanup() override;
+    void keyPress(unsigned char key, const physx::PxTransform& camera) override;
     virtual void handleMouseCallback(float x, float y, const physx::PxTransform& cameraTransform) override;
     
     void spawnTarget(bool fromLeft);
@@ -26,7 +27,7 @@ private:
 
     //OBSTACLES SPAWN INFO
     float spawnTimer = 0.0f;
-    float spawnIntervalMin = 1.25f, spawnIntervalMax = 2.0f;
+    float spawnIntervalMin = 0.9f, spawnIntervalMax = 1.7f;
     float nextSpawn = 0.0f;
     std::mt19937 rand{ std::random_device{}() };
     float randomInterval(float min, float max);
@@ -34,7 +35,7 @@ private:
     //OBSTACLE STATS 
     float obsDistance = 30.0f;
     PxVec3 obsFrisbeeSize = PxVec3(2.0f, 0.5f, 2.0f);
-    float obsDensity = 0.1f, obsLifeTime = 15.0f;
+    float obsDensity = 0.2f, obsLifeTime = 15.0f;
 
     //QUATERNION
     float frisbeeSpinSpeed = 15.0f;
@@ -54,4 +55,7 @@ private:
     //LLUVIA
     ParticleSystem* rain = nullptr;
     ParticleGenerator* rainGen = nullptr;
+
+    //VIENTO
+    bool vientoActivo = false;
 };

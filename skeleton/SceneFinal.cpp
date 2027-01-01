@@ -14,9 +14,8 @@ void SceneFinal::init() {
     nextSpawn = randomInterval(spawnIntervalMin, spawnIntervalMax);
 
     score = 0;
-
     sparks = new ParticleSystem();
-    sparkGen = sparks->addGen(1000000.0f, Vector3D(0.0f, 0.0f, 0.0f), Vector3D(0.0f, 0.0f, 0.0f), 0.8f, ParticleGenerator::POINT, 6.0f);
+    sparkGen = sparks->addGen(1000000.0f, Vector3D(0.0f, 0.0f, 0.0f), Vector3D(0.0f, 0.0f, 0.0f), 0.8f, ParticleGenerator::POINT, 6.0f, 1.0f, 3.0f);
     sparkGen->custom(Particle::ParticleShape::Sphere, Vector4(0.9f, 0.75f, 0.0f, 1.0f), 0.5f);
     sparkGen->setIntegrator(ParticleGenerator::SEMI_EULER);
     sparkGen->setScaling(true);
@@ -37,6 +36,7 @@ void SceneFinal::init() {
     rainGen->setDist(ParticleGenerator::UNI);
     rainGen->setIntegrator(ParticleGenerator::SEMI_EULER);
     rainGen->custom(Particle::ParticleShape::Sphere, Vector4(0.5f, 0.7f, 1.0f, 0.7f), 0.25f);
+    rainGen->setLimits(Vector3D(-100.0f, 20.0f, -100.0f),Vector3D(200.0f, 200.0f, 200.0f));
     rain->addForce(gravity);
 }
 
@@ -70,6 +70,19 @@ void SceneFinal::cleanup() {
     delete rain;
     rain = nullptr;
     rainGen = nullptr;
+}
+
+void SceneFinal::keyPress(unsigned char key, const physx::PxTransform& camera) {
+    Vector3D pos = camera.p;
+    Vector3D dir = Vector3D(camera.q.rotate(physx::PxVec3(0.0f, 0.0f, -1.0f)));
+    switch (key) {
+        case 'v':
+        {
+            vientoActivo = !vientoActivo;
+            system->activarViento(vientoActivo, Vector3(23.3428f, 0.0f, 0.0f));
+            break;
+        }
+    }
 }
 
 void SceneFinal::handleMouseCallback(float x, float y, const physx::PxTransform& cameraTransform) {

@@ -38,7 +38,10 @@ void ParticleGenerator::update(double dt) {
 
         updateParticle(p, dt);
 
-        if (p->isDead()) {
+        Vector3D pPos = p->getPosition();
+
+        if (p->isDead() || pPos.x < minLimits.x || pPos.x > maxLimits.x || pPos.y < minLimits.y || pPos.y > maxLimits.y ||
+            pPos.z < minLimits.z || pPos.z > maxLimits.z) {
             delete p;
             it = particles.erase(it);
         }
@@ -175,4 +178,9 @@ void ParticleGenerator::setSpawnArea(float width, float depth)
     areaWidth = width;
     areaDepth = depth;
     areaSpawn = true;
+}
+
+void ParticleGenerator::setLimits(Vector3D min, Vector3D max) {
+    minLimits = min;
+    maxLimits = max;
 }
