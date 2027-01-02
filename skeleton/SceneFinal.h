@@ -20,14 +20,14 @@ private:
     //PISTOLA
     SistemaSolidoRigido* system = nullptr;
     ProyectileGun* gun = nullptr;
-    float shootCooldown = 0.5f; 
-    float shootTimer = 0.5f;
+    float shootCooldown = 0.4f; 
+    float shootTimer = 0.4f;
 
     int score = 0;
 
     //OBSTACLES SPAWN INFO
     float spawnTimer = 0.0f;
-    float spawnIntervalMin = 0.9f, spawnIntervalMax = 1.7f;
+    float spawnIntervalMin = 0.8f, spawnIntervalMax = 1.4f;
     float nextSpawn = 0.0f;
     std::mt19937 rand{ std::random_device{}() };
     float randomInterval(float min, float max);
@@ -58,4 +58,8 @@ private:
 
     //VIENTO
     bool vientoActivo = false;
+    ForceWind* wind = nullptr;
+
+    //inicio del juego juas juas
+    bool started = false;
 };

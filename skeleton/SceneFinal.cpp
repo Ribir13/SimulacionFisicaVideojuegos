@@ -8,7 +8,7 @@ void SceneFinal::init() {
     system = gEscenaP5.getSystem();
     system->activarGravedad(true);
     gun = new ProyectileGun(gEscenaP5.getPhysics(), gEscenaP5.getScene(), system);
-    gun->setVar(0.5f, 300.0f, 100.0f, 1.0f, 2.5f);
+    gun->setVar(0.5f, 330.0f, 125.0f, 1.0f, 2.5f);
 
     spawnTimer = 0.0f;
     nextSpawn = randomInterval(spawnIntervalMin, spawnIntervalMax);
@@ -22,7 +22,8 @@ void SceneFinal::init() {
     gravity = new ForceGravity(-9.8f);
     sparks->addForce(gravity);
 
-    display_text = "Puntos: 0";
+    started = false;
+    display_text = "Click izquierdo para disparar \n \n pulsa ENTER/CLICK para empezar";
 
     //AGUA
     waterTr = PxTransform(PxVec3(20.0f, 20.0f, 150.0f), PxQuat(PxIdentity));
@@ -38,9 +39,17 @@ void SceneFinal::init() {
     rainGen->custom(Particle::ParticleShape::Sphere, Vector4(0.5f, 0.7f, 1.0f, 0.7f), 0.25f);
     rainGen->setLimits(Vector3D(-100.0f, 20.0f, -100.0f),Vector3D(200.0f, 200.0f, 200.0f));
     rain->addForce(gravity);
+
+    //VIENTO
+    wind = new ForceWind(Vector3D(0.0f, 0.0f, 0.0f), 1000.0f, 1000.0f, Vector3D(23.3428f, 0.0f, 0.0f), 0.8f);
+    wind->setActive(false);
+    sparks->addForce(wind);
+    rain->addForce(wind);
 }
 
 void SceneFinal::update(double dt) {
+    if (!started) return;
+
     spawnTimer += dt; shootTimer += dt;
     if (spawnTimer >= nextSpawn) {
         spawnTimer = 0.0f;
@@ -70,6 +79,8 @@ void SceneFinal::cleanup() {
     delete rain;
     rain = nullptr;
     rainGen = nullptr;
+    delete wind;
+    wind = nullptr;
 }
 
 void SceneFinal::keyPress(unsigned char key, const physx::PxTransform& camera) {
@@ -80,13 +91,27 @@ void SceneFinal::keyPress(unsigned char key, const physx::PxTransform& camera) {
         {
             vientoActivo = !vientoActivo;
             system->activarViento(vientoActivo, Vector3(23.3428f, 0.0f, 0.0f));
+            wind->setActive(vientoActivo);
+            break;
+        }
+        case 13: //13 es enter
+        {
+            if (!started) {
+                started = true;
+                display_text = "Puntos: " + std::to_string(score);
+            }
             break;
         }
     }
 }
 
 void SceneFinal::handleMouseCallback(float x, float y, const physx::PxTransform& cameraTransform) {
-    if (shootTimer >= shootCooldown) {
+    if (!started) {
+        started = true;
+        display_text = "Puntos: " + std::to_string(score);
+        return;
+    }
+    else if (shootTimer >= shootCooldown) {
         shootTimer = 0.0f;
         gun->shoot(x, y, cameraTransform);
         system->getSolidos().back()->comprobarDinamico()->setName("bullet");
@@ -144,16 +169,34 @@ void SceneFinal::spawnTarget(bool fromLeft)
     flightTime *= randomInterval(0.75f, 1.25f);//para añadir algo de aleatoriedad
     float velX = 2.0f * (halfWidth + obsFrisbeeSize.x) / flightTime;
 
+    if (vientoActivo && !fromLeft) //Para que si hay viento, los que vienen de la derecha tengan una oportunidad
+        velX *= 1.4f;
+
     PxVec3 velocity = right * (velX * (-side)) + PxVec3(0.0f, velY, 0.0f);
 
     //Invocacion
-    SolidoRigido* obs = SistemaSolidoRigido::crearCajaDinamica(gEscenaP5.getPhysics(), gEscenaP5.getScene(), PxTransform(start, PxQuat(PxIdentity)),
-        obsFrisbeeSize, obsDensity, Vector4(1.0f, 0.3f, 0.0f, 1.0f), obsLifeTime);
+    if (randomInterval(0.0f, 100.0f) < 25.0f) { //25% de probabilidad de lata
+        float a = PxPi / 4.0f;
+        PxQuat vertical(0 * sin(a), 0 * sin(a), 1 * sin(a), cos(a));
 
-    obs->comprobarDinamico()->setLinearVelocity(velocity);
-    obs->comprobarDinamico()->setName("frisbee");
-    system->agregar(obs);
-    system->activarFlotar(obs);
+        SolidoRigido* canObs = SistemaSolidoRigido::crearCapsulaDinamica(gEscenaP5.getPhysics(), gEscenaP5.getScene(),
+            PxTransform(start, vertical), 1.2f, 1.2f, 3.0f, Vector4(0.0f, 0.8f, 0.0f, 1.0f), obsLifeTime);
+
+        canObs->comprobarDinamico()->setLinearVelocity(velocity);
+        canObs->comprobarDinamico()->setAngularVelocity(right * 5.0f);
+        canObs->comprobarDinamico()->setName("can3");
+        system->agregar(canObs);
+        system->activarFlotar(canObs);
+    }
+    else {
+        SolidoRigido* frisbObs = SistemaSolidoRigido::crearCajaDinamica(gEscenaP5.getPhysics(), gEscenaP5.getScene(), PxTransform(start, PxQuat(PxIdentity)),
+            obsFrisbeeSize, obsDensity, Vector4(0.9f, 0.1f, 0.1f, 1.0f), obsLifeTime);
+
+        frisbObs->comprobarDinamico()->setLinearVelocity(velocity);
+        frisbObs->comprobarDinamico()->setName("frisbee");
+        system->agregar(frisbObs);
+        system->activarFlotar(frisbObs);
+    }
 }
 
 void SceneFinal::rotateFrisbees(float dt) {
@@ -173,26 +216,41 @@ void SceneFinal::rotateFrisbees(float dt) {
 void SceneFinal::checkHits() {
     for (auto* solid : system->getSolidos()) {
         PxRigidDynamic* body = solid->comprobarDinamico();
-
         if (body->userData) {  //LAS COSAS LLAMADAS HIT NO SE COMPRUEBAN, POR LO QUE NO LES PASARÁ NADA SI VUELVEN A CHOCAR CON COSAS
             std::string name = body->getName();
+            bool counts = body->getGlobalPose().p.y > 29.0f;
             if (name == "bullet") { //BALA: Ha chocado, puntua y se aparta
                 explode(body->getGlobalPose().p);
                 body->setName("hit");
                 body->setGlobalPose(PxTransform(PxVec3(0.0f, -100.0f, 0.0f)));
             }
-            else if (name == "frisbee") { //FRISBEE se anota como golpeado y por tanto deja de puntuar
-                if (body->getGlobalPose().p.y <= 29.0f){  //eS QUE Si no en el agua por la flotacion acababan golpeandose frisbees entre si
-                    body->setActorFlag(PxActorFlag::eDISABLE_SIMULATION, true);
-                }
-                else {
-                    score++;
+            else if (name == "frisbee" || name == "can3" || name == "can2" || name == "can1") { //OBSTACULO se anota como golpeado y por tanto deja de puntuar (excepto latas)
+                if (counts) {
+                    int points = 1;
+                    if (name == "can2") {
+                        points = 2;
+                    }
+                    else if (name == "can1") {
+                        points = 3;
+                    }
+                    score += points;
                     display_text = "Puntos: " + std::to_string(score);
-
                 }
-                solid->getRenderItem()->color = Vector4(0.5f, 0.5f, 0.5f, 1.0f);
-                body->setName("hit");
+
+                if (name == "can3") { //Verde a naranja
+                    solid->getRenderItem()->color = Vector4(1.0f, 0.5f, 0.0f, 1.0f);
+                    body->setName("can2");
+                }
+                else if (name == "can2") { //Naranja a rojo
+                    solid->getRenderItem()->color = Vector4(0.9f, 0.1f, 0.1f, 1.0f);
+                    body->setName("can1");
+                }
+                else { //Ya de rojo a gris tanto frisbee como lata
+                    solid->getRenderItem()->color = Vector4(0.5f, 0.5f, 0.5f, 1.0f);
+                    body->setName("hit");
+                }
             }
+            body->userData = nullptr;
         }
     }
 }

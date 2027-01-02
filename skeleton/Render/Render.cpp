@@ -28,6 +28,7 @@
 // Copyright (c) 2001-2004 NovodeX AG. All rights reserved.  
 
 #include "Render.h"
+#include <sstream>
 #include <assert.h>
 
 using namespace physx;
@@ -389,18 +390,52 @@ void drawText(const std::string& text, int x, int y)
 	double* matrix = new double[16];
 	glGetDoublev(GL_PROJECTION_MATRIX, matrix);
 	glLoadIdentity();
-	glOrtho(0, 512, 0, 512, -5, 5);
+	
+	int width = glutGet(GLUT_WINDOW_WIDTH);
+	int height = glutGet(GLUT_WINDOW_HEIGHT);
+	glOrtho(0, width, 0, height, -5, 5);
+
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 	glPushMatrix();
 	//glLoadIdentity();
-	glRasterPos2i(x, y);
-
-	int length = text.length();
-
-	for (int i = 0; i < length; i++) {
-		glutBitmapCharacter(GLUT_BITMAP_9_BY_15, (int)text[i]);
+	
+	bool isScore = text.rfind("Puntos", 0) == 0;
+	float size = 0.25f;
+	float lineY = height / 2.0f + 20.0f;
+	if (isScore) {
+		size = 0.3f;
+		lineY = height - 70.0f;
 	}
+
+	glDisable(GL_LIGHTING);
+	glLineWidth(3.0f);
+
+	std::istringstream lines(text);
+	std::string line;
+	while (std::getline(lines, line)) {
+		float lineWidth = 0.0f;
+		for (char c : line) { 
+			lineWidth += glutStrokeWidth(GLUT_STROKE_ROMAN, c) * size; 
+		}
+
+		float lineX = 20.0f;
+		if (!isScore) { //Para que esté centrado en el inicio del juegoo
+			lineX = (width - lineWidth) / 2.0f;
+		}
+
+		glPushMatrix();
+		glTranslatef(lineX, lineY, 0.0f);
+		glScalef(size, size, 1.0f);
+		for (char c : line) glutStrokeCharacter(GLUT_STROKE_ROMAN, c);
+		glPopMatrix();
+
+		lineY -= 60.0f;
+	}
+
+	glLineWidth(1.0f);
+	glEnable(GL_LIGHTING);
+
 	glPopMatrix();
 	glMatrixMode(GL_PROJECTION);
 	glLoadMatrixd(matrix);

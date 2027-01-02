@@ -43,6 +43,7 @@ public:
 	static SolidoRigido* crearEsferaDinamica(PxPhysics* physics, PxScene* scene, PxTransform pose, float radio, float densidad, Vector4 color, float vidaMax = -1.0f);
 	static SolidoRigido* crearCajaEstatica(PxPhysics* physics, PxScene* scene, PxTransform pose, Vector3 mitades, Vector4 color);
 	static SolidoRigido* crearCajaDinamicaInerciaManual(PxPhysics* physics, PxScene* scene, PxTransform pose, Vector3 mitades, float masa, Vector3 inercia, Vector4 color, float vidaMax = -1.0f);
+	static SolidoRigido* crearCapsulaDinamica(PxPhysics* physics, PxScene* scene, PxTransform pose, float radio, float mediaAltura, float densidad, Vector4 color, float vidaMax = -1.0f);
 
 	void clear();
 

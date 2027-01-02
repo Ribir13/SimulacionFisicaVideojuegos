@@ -24,7 +24,7 @@ void SceneManager::applyPendingSceneChange() {
     m_currentScene = m_factories[m_pendingSceneName]();
     if (m_currentScene) {
         m_currentScene->init();
-        std::cout << "[SceneManager] Escena cargada: " << m_pendingSceneName << "\n";
+        //std::cout << "[SceneManager] Escena cargada: " << m_pendingSceneName << "\n";
     }
 
     m_hasPendingChange = false;
